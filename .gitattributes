@@ -1,0 +1,6 @@
+# Fim de linha LF no repositório (os arquivos já são LF no disco)
+* text=auto eol=lf
+
+# Binários
+*.ico binary
+*.png binary

@@ -1,0 +1,45 @@
+# Dependências
+node_modules/
+
+# Gerados pelo build (npm run build / npm run dist)
+# A pasta build/ NÃO entra aqui: ela guarda os ícones do instalador.
+out/
+release/
+dist/
+*.tsbuildinfo
+
+# Senhas e credenciais
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Dados reais do diário: banco, backups e exportações
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+backups/
+diario-*.md
+
+# Testes e logs
+coverage/
+*.log
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
