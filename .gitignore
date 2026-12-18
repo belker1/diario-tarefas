@@ -43,3 +43,6 @@ Thumbs.db
 Desktop.ini
 .idea/
 .vscode/
+
+# Build do app web (npm run build:web)
+dist-web/

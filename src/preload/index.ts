@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { Api } from '@shared/tipos';
 
 const api: Api = {
+  plataforma: 'desktop',
   obterDia: (data, modo) => ipcRenderer.invoke('dia:obter', data, modo),
   diasDoMes: (modo, ano, mes) => ipcRenderer.invoke('dia:doMes', modo, ano, mes),
   aplicarVirada: (diaId, modo, ids) => ipcRenderer.invoke('virada:aplicar', diaId, modo, ids),

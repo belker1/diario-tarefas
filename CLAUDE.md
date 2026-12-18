@@ -75,6 +75,17 @@ Uma página por dia, com três blocos de cima para baixo:
   cores suaves por coluna (A fazer azul, Fazendo laranja, Aguardando roxo, Feito verde).
 - Salvamento automático de tudo. Não existe botão "Salvar".
 
+## Versão web
+- Além do desktop, existe uma versão que roda **só no navegador**, com a mesma interface (`src/renderer`).
+- O SQLite roda em WebAssembly (sql.js) e o arquivo do banco fica no IndexedDB do navegador.
+  `src/web/sqlite.ts` imita a parte do better-sqlite3 que os repositórios usam, então
+  `src/main/repositorios` serve aos dois apps sem mudanças. `src/web/iniciar.ts` monta a `Api` web.
+- Backups automáticos ficam no próprio navegador (últimos 10); "Baixar backup" gera o `.db`, que também
+  abre no desktop, e um backup do desktop pode ser restaurado na web (mesmo formato).
+- Uma aba por vez (trava entre abas). Sem bandeja, sem atalho global e sem pasta de backups na web.
+- Comandos: `npm run dev:web`, `npm run build:web` (gera `dist-web/`, site estático),
+  `npm run preview:web`, `npm run test:web` (mesmos testes rodando no sql.js).
+
 ## Como trabalhar comigo
 - Trabalhe em fases e pare ao fim de cada uma para eu testar com `npm run dev`:
   1. Esqueleto Electron + SQLite + tela Hoje com o quadro kanban (criar, editar, arrastar, excluir)

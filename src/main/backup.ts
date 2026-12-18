@@ -5,31 +5,16 @@ import Database from 'better-sqlite3';
 import type { InfoBackup } from '@shared/tipos';
 import { ARQUIVO_BANCO } from './db/conexao';
 import { MIGRACOES } from './db/migracoes';
+import { backupsParaPodar, carimbo, PREFIXO_AUTO } from '@shared/backups';
 
-export const MANTER_AUTOMATICOS = 10;
-const PREFIXO_AUTO = 'auto-';
+export { MANTER_AUTOMATICOS, backupsParaPodar, carimbo } from '@shared/backups';
 
 export const pastaBackups = (pastaDados: string) => join(pastaDados, 'backups');
-
-/** 2026-12-09T18:05:03 → "2026-12-09_18-05-03" (hora local) */
-export function carimbo(data = new Date()): string {
-  const d2 = (n: number) => String(n).padStart(2, '0');
-  return (
-    `${data.getFullYear()}-${d2(data.getMonth() + 1)}-${d2(data.getDate())}_` +
-    `${d2(data.getHours())}-${d2(data.getMinutes())}-${d2(data.getSeconds())}`
-  );
-}
 
 /** Cópia consistente do banco aberto (VACUUM INTO funciona com o banco em uso). */
 export function copiarBanco(db: Database.Database, destino: string): void {
   if (existsSync(destino)) rmSync(destino); // "Salvar como" já confirmou a substituição
   db.prepare('VACUUM INTO ?').run(destino);
-}
-
-/** Quais backups automáticos apagar para manter só os mais recentes (nomes com carimbo ordenam por data). */
-export function backupsParaPodar(nomes: string[], manter = MANTER_AUTOMATICOS): string[] {
-  const auto = nomes.filter((n) => n.startsWith(PREFIXO_AUTO) && n.endsWith('.db')).sort();
-  return auto.slice(0, Math.max(0, auto.length - manter));
 }
 
 /**

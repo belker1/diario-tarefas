@@ -257,6 +257,8 @@ export interface ResultadoBusca {
 }
 
 /** API exposta pelo preload em window.api. Os nomes dos canais ficam em src/preload/index.ts. */export interface Api {
+  /** 'desktop' (Electron) ou 'web' (só no navegador, dados no IndexedDB) */
+  readonly plataforma: 'desktop' | 'web';
   /** Abre um dia (sem data = hoje). Sem modo, usa o último; com modo, troca e lembra. */
   obterDia(data?: string | null, modo?: Modo): Promise<DadosHoje>;
   diasDoMes(modo: Modo, ano: number, mes: number): Promise<DiaDoMes[]>;

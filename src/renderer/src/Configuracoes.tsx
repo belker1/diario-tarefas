@@ -31,6 +31,9 @@ function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; ch
   );
 }
 
+/** No app web (só no navegador) não há bandeja, atalho global nem pasta de backups. */
+const web = window.api.plataforma === 'web';
+
 const tamanho = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 const quando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
@@ -101,7 +104,7 @@ export function Configuracoes() {
     if (!i) return;
     try {
       const caminho = await window.api.exportarMarkdown({ ...i, modo: modoExp, incluirBacklog: comBacklog });
-      if (caminho) setAviso({ texto: `Exportado em ${caminho}` });
+      if (caminho) setAviso({ texto: web ? `Baixado: ${caminho}` : `Exportado em ${caminho}` });
     } catch (e) {
       falhou(e);
     }
@@ -110,7 +113,7 @@ export function Configuracoes() {
   const fazerBackup = async () => {
     try {
       const caminho = await window.api.fazerBackup();
-      if (caminho) setAviso({ texto: `Backup salvo em ${caminho}` });
+      if (caminho) setAviso({ texto: web ? `Backup baixado: ${caminho}` : `Backup salvo em ${caminho}` });
     } catch (e) {
       falhou(e);
     }
@@ -167,7 +170,7 @@ export function Configuracoes() {
           <div className="flex gap-1">
             {(
               [
-                ['sistema', 'Igual ao Windows'],
+                ['sistema', web ? 'Igual ao sistema' : 'Igual ao Windows'],
                 ['claro', 'Claro'],
                 ['escuro', 'Escuro'],
               ] as [Tema, string][]
@@ -187,17 +190,19 @@ export function Configuracoes() {
             ))}
           </div>
         </Linha>
-        <Linha
-          rotulo="Fechar a janela deixa o app na bandeja"
-          ajuda="Assim o atalho Ctrl+Alt+T continua funcionando. Para sair de vez: clique com o botão direito no ícone da bandeja → Sair."
-        >
-          <input
-            type="checkbox"
-            checked={config.fecharParaBandeja}
-            onChange={(e) => salvar({ fecharParaBandeja: e.target.checked })}
-            className="h-5 w-5 accent-sky-600"
-          />
-        </Linha>
+        {!web && (
+          <Linha
+            rotulo="Fechar a janela deixa o app na bandeja"
+            ajuda="Assim o atalho Ctrl+Alt+T continua funcionando. Para sair de vez: clique com o botão direito no ícone da bandeja → Sair."
+          >
+            <input
+              type="checkbox"
+              checked={config.fecharParaBandeja}
+              onChange={(e) => salvar({ fecharParaBandeja: e.target.checked })}
+              className="h-5 w-5 accent-sky-600"
+            />
+          </Linha>
+        )}
       </Secao>
 
       <SecaoColunas falhou={falhou} avisar={avisar} />
@@ -249,15 +254,21 @@ export function Configuracoes() {
 
       <Secao
         titulo="Backup"
-        descricao="O app faz backup sozinho ao sair (e ao fechar para a bandeja, no máximo a cada 6 horas), guardando os 10 mais recentes. Backups manuais nunca são apagados."
+        descricao={
+          web
+            ? 'Os dados ficam só neste navegador, neste computador. O app guarda um backup sozinho ao abrir e ao sair da aba (no máximo a cada 6 horas), mantendo os 10 mais recentes. Baixe um backup de vez em quando: limpar os dados do navegador apaga o diário. Para trazer os dados do app desktop, use "Restaurar de um arquivo…" com um backup .db dele.'
+            : 'O app faz backup sozinho ao sair (e ao fechar para a bandeja, no máximo a cada 6 horas), guardando os 10 mais recentes. Backups manuais nunca são apagados.'
+        }
       >
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={fazerBackup} className={botaoPrincipal}>
-            Fazer backup agora…
+            {web ? 'Baixar backup agora' : 'Fazer backup agora…'}
           </button>
-          <button type="button" onClick={() => window.api.abrirPastaBackups().catch(falhou)} className={botao}>
-            Abrir pasta de backups
-          </button>
+          {!web && (
+            <button type="button" onClick={() => window.api.abrirPastaBackups().catch(falhou)} className={botao}>
+              Abrir pasta de backups
+            </button>
+          )}
           <button type="button" onClick={() => setRestaurando('arquivo')} className={botao}>
             Restaurar de um arquivo…
           </button>
@@ -265,10 +276,12 @@ export function Configuracoes() {
         {backups && (
           <div className="mt-4">
             <div className="mb-1 text-xs text-slate-500 dark:text-slate-400" title={backups.pasta}>
-              Na pasta de backups ({backups.backups.length})
+              {web ? 'Guardados no navegador' : 'Na pasta de backups'} ({backups.backups.length})
             </div>
             {backups.backups.length === 0 ? (
-              <p className="text-sm text-slate-400">Nenhum backup ainda. O primeiro é feito quando você sair do app.</p>
+              <p className="text-sm text-slate-400">
+                Nenhum backup ainda. O primeiro é feito quando você {web ? 'sair da aba' : 'sair do app'}.
+              </p>
             ) : (
               <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-700/60 dark:border-slate-700">
                 {backups.backups.map((b) => (
@@ -292,7 +305,7 @@ export function Configuracoes() {
       <Secao titulo="Atalhos de teclado">
         <div className="grid gap-x-8 gap-y-1.5 text-sm md:grid-cols-2">
           {[
-            [atalho?.combinacao ?? 'Ctrl+Alt+T', `De qualquer lugar do Windows: abre o app e cria um cartão${atalho && !atalho.registrado ? ' (indisponível: outro programa já usa essa combinação)' : ''}`],
+            ...(web ? [] : [[atalho?.combinacao ?? 'Ctrl+Alt+T', `De qualquer lugar do Windows: abre o app e cria um cartão${atalho && !atalho.registrado ? ' (indisponível: outro programa já usa essa combinação)' : ''}`]]),
             ['N', 'Novo cartão'],
             ['1 – 4', 'Move o cartão selecionado para a coluna'],
             ['↑ ↓ ← →', 'Navega entre os cartões'],
@@ -324,7 +337,7 @@ export function Configuracoes() {
         >
           Todos os dados atuais serão trocados pelos do backup
           {restaurando !== 'arquivo' && <> de {quando(restaurando.criadoEm)}</>}. Antes disso, o app guarda uma cópia do que
-          existe agora na pasta de backups (“antes de restaurar”), então nada se perde.
+          existe agora {web ? 'na lista de backups' : 'na pasta de backups'} (“antes de restaurar”), então nada se perde.
         </Confirmar>
       )}
 

@@ -1,8 +1,32 @@
 @import 'tailwindcss';
 
+/* Classes usadas na interface (explícito para o build web, cuja raiz é src/web). */
+@source './';
+
+/* Escuro segue o sistema (no desktop o Electron ajusta isso pelo tema escolhido).
+   No app web, data-tema no <html> força claro ou escuro. */
+@custom-variant dark {
+  &:where([data-tema='escuro'], [data-tema='escuro'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:where([data-tema='claro'], [data-tema='claro'] *)) {
+      @slot;
+    }
+  }
+}
+
 :root {
   color-scheme: light dark;
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
 }
 
 body {
