@@ -12,9 +12,9 @@ Versão web publicada como **site estático** pelo Caddy, acessível pela tailne
 | 2 | Clonar o repositório | ✅ feito | `main` em `4d7b9e3` |
 | 3 | Instalar, testar e compilar | ✅ feito | 61 testes passaram; build ok |
 | 4 | Publicar em `/var/www` | ✅ feito | |
-| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ✅ feito | `Valid configuration`; wasm ok; :80, :8081 e :8082 em 200. `diff` mostrou só a indentação (espaços → tabs) e o bloco novo; falta o `diff -w` |
+| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ✅ feito | `Valid configuration`; wasm ok; :80, :8081 e :8082 em 200. `diff -w` mostrou só o bloco novo; :80, :8081 e :8082 em 200 |
 | 6 | Publicar na tailnet (`8445`) | ✅ feito | 443, 8443, 8444 e 8445 no `serve status` |
-| 7 | Abrir no navegador e trazer os dados | ⏳ pendente | |
+| 7 | Abrir no navegador e trazer os dados | ✅ feito | Tela "Hoje" abriu pela tailnet. Trazer o diário antigo é opcional (restaurar um `.db`) |
 
 O endereço completo (com o nome da tailnet) não fica neste arquivo porque o repositório é público: ele aparece no `tailscale serve status`.
 
