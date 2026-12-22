@@ -7,14 +7,16 @@ Versão web publicada como **site estático** pelo Caddy, acessível pela tailne
 
 | Etapa | O que faz | Status | Observação |
 |---|---|---|---|
-| 0 | Conferir portas livres | ⏳ pendente | |
-| 1 | Usuário de sistema e pastas | ⏳ pendente | |
-| 2 | Clonar o repositório | ⏳ pendente | |
-| 3 | Instalar, testar e compilar | ⏳ pendente | |
-| 4 | Publicar em `/var/www` | ⏳ pendente | |
-| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ⏳ pendente | |
-| 6 | Publicar na tailnet (`8445`) | ⏳ pendente | |
+| 0 | Conferir portas livres | ✅ feito | 8083 e 8445 livres |
+| 1 | Usuário de sistema e pastas | ✅ feito | uid/gid 986 |
+| 2 | Clonar o repositório | ✅ feito | `main` em `4d7b9e3` |
+| 3 | Instalar, testar e compilar | ✅ feito | 61 testes passaram; build ok |
+| 4 | Publicar em `/var/www` | ✅ feito | |
+| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ✅ feito | `Valid configuration`; wasm ok; :80, :8081 e :8082 em 200. Falta conferir o `diff` |
+| 6 | Publicar na tailnet (`8445`) | ✅ feito | 443, 8443, 8444 e 8445 no `serve status` |
 | 7 | Abrir no navegador e trazer os dados | ⏳ pendente | |
+
+O endereço completo (com o nome da tailnet) não fica neste arquivo porque o repositório é público: ele aparece no `tailscale serve status`.
 
 ## Como este app roda
 
@@ -174,6 +176,18 @@ systemctl is-active caddy && curl -sI http://127.0.0.1:8083/ | head -1 && curl -
 
 Esperado: `active`, `HTTP/1.1 200 OK`, `Content-Type: application/wasm` e `200` para os três
 sites antigos. Se o comando terminou com `FALHOU`, nada mudou no Caddy. Me mande a saída.
+
+Na tela, o comando colado pode aparecer embaralhado: é só o terminal redesenhando uma linha longa.
+O que vale é terminar com `Valid configuration` e `CADDY OK`. Para ter certeza de que os blocos
+antigos não mudaram:
+
+```bash
+diff /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile
+```
+
+Esperado: só linhas começando com `>` (o bloco `# diário de tarefas` e o `:8083 { ... }`), sem
+nenhuma linha com `<`. Se aparecer `<`, algum bloco antigo mudou: restaure com
+`cp -a /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile && systemctl reload caddy` e me mande o `diff`.
 
 ## Etapa 6 — Publicar na tailnet (`8445`)
 
