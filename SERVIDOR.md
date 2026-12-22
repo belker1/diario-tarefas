@@ -211,7 +211,7 @@ Esperado: aparecem as portas antigas (443, 8443, 8444) e uma nova,
 
 1. Num aparelho da tailnet, abra o endereço da etapa 6 (`https://web.<sua-tailnet>.ts.net:8445/`).
 2. Esperado: a tela "Hoje" com o quadro e os hábitos iniciais.
-3. Para trazer o diário que já existe em outro lugar (app desktop, GitHub Pages ou `localhost`):
+3. Para trazer o diário que já existe em outro lugar (app desktop ou `localhost`):
    - lá, vá em Configurações → "Baixar backup agora" (ou "Fazer backup agora…" no desktop);
    - aqui, vá em Configurações → "Restaurar de um arquivo…" e escolha esse `.db`.
 4. Opcional: no menu do Chrome ou do Edge, use "Instalar" ou "Adicionar atalho" para abrir como app.
