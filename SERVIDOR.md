@@ -12,7 +12,7 @@ Versão web publicada como **site estático** pelo Caddy, acessível pela tailne
 | 2 | Clonar o repositório | ✅ feito | `main` em `4d7b9e3` |
 | 3 | Instalar, testar e compilar | ✅ feito | 61 testes passaram; build ok |
 | 4 | Publicar em `/var/www` | ✅ feito | |
-| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ✅ feito | `Valid configuration`; wasm ok; :80, :8081 e :8082 em 200. Falta conferir o `diff` |
+| 5 | Bloco no Caddy (`127.0.0.1:8083`) | ✅ feito | `Valid configuration`; wasm ok; :80, :8081 e :8082 em 200. `diff` mostrou só a indentação (espaços → tabs) e o bloco novo; falta o `diff -w` |
 | 6 | Publicar na tailnet (`8445`) | ✅ feito | 443, 8443, 8444 e 8445 no `serve status` |
 | 7 | Abrir no navegador e trazer os dados | ⏳ pendente | |
 
@@ -114,7 +114,8 @@ Este comando:
 
 1. guarda o Caddyfile atual em `/etc/caddy/Caddyfile.antes-diario`;
 2. grava o arquivo completo, com os blocos de hoje sem mudança e o bloco novo no fim;
-3. passa o `caddy fmt`, que deixa a indentação com tabs como no original;
+3. passa o `caddy fmt`, que padroniza a indentação com tabs. O original usava 8 espaços: para o
+   Caddy é a mesma configuração, só muda o espaço em branco;
 4. roda o `caddy validate`;
 5. se a validação passar, faz `systemctl reload caddy`; se falhar, restaura o backup.
 
@@ -182,12 +183,14 @@ O que vale é terminar com `Valid configuration` e `CADDY OK`. Para ter certeza 
 antigos não mudaram:
 
 ```bash
-diff /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile
+diff -w /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile
 ```
 
 Esperado: só linhas começando com `>` (o bloco `# diário de tarefas` e o `:8083 { ... }`), sem
-nenhuma linha com `<`. Se aparecer `<`, algum bloco antigo mudou: restaure com
-`cp -a /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile && systemctl reload caddy` e me mande o `diff`.
+nenhuma linha com `<`. O `-w` ignora espaço em branco, porque o `caddy fmt` troca a indentação de
+espaços por tabs. Sem o `-w`, o `diff` mostra todos os blocos como mudados, mesmo sendo iguais. Se
+aparecer `<` com o `-w`, algum bloco antigo mudou de verdade: restaure com
+`cp -a /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile && systemctl reload caddy` e me mande o `diff -w`.
 
 ## Etapa 6 — Publicar na tailnet (`8445`)
 
@@ -237,7 +240,8 @@ depois de atualizar.
 | `npm ci` tenta compilar `better-sqlite3` ou baixar o Electron | Faltou o `--ignore-scripts` | Rodar de novo com `--ignore-scripts` |
 | `EACCES` em `/var/cache/diario-tarefas` ou em `/opt/diario-tarefas` | Algum comando rodou como root dentro dessas pastas | `chown -R diario-tarefas:diario-tarefas /opt/diario-tarefas /var/cache/diario-tarefas` |
 | `git` diz `dubious ownership` | `git` rodou como root em `/opt/diario-tarefas` | Rodar o `git` com `runuser -u diario-tarefas -- ...`, como nos comandos acima |
-| Etapa 5 terminou com `FALHOU` | Erro no Caddyfile | O backup já foi restaurado. Me mande a saída. Para conferir: `diff /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile` não mostra diferença |
+| Etapa 5 terminou com `FALHOU` | Erro no Caddyfile | O backup já foi restaurado. Me mande a saída. Para conferir: `diff -w /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile` não mostra diferença |
+| `diff` sem `-w` mostra todos os blocos antigos como mudados | O `caddy fmt` trocou a indentação de espaços por tabs | Normal: conferir com `diff -w`, que ignora espaço em branco |
 | Algum site antigo deixou de responder depois da etapa 5 | Bloco antigo copiado diferente | `cp -a /etc/caddy/Caddyfile.antes-diario /etc/caddy/Caddyfile && systemctl reload caddy` |
 | `curl` em `127.0.0.1:8083` dá 404 | `/var/www/diario-tarefas` vazio | Rodar a etapa 4 de novo |
 | A página fica em branco ou mostra "Não foi possível abrir o Diário" | O `.wasm` não carregou | Conferir o `Content-Type: application/wasm` da verificação da etapa 5 e o console do navegador (F12) |
